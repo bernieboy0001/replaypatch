@@ -73,6 +73,32 @@ Upload `demo/wave3-proof-reel.mp4` (42-second browser-session proof reel) to You
 - YouTube URL: ⏳
 - Local source: `demo/wave3-proof-reel.mp4`
 
+**Upload pack (copy/paste):**
+
+- Title: `ReplayPatch Confidential — Proof a QA run passed without revealing anything (Midnight Wave 3)`
+- Description:
+  ```
+  ReplayPatch Confidential proves a QA run passed without revealing the recording,
+  the customer, or which reviewer signed it off.
+
+  A Midnight Compact contract records a keyed attestation, checks a pseudonymous
+  credential set, rejects replayed recordings with a nullifier, and lets only the
+  original reporter grant scoped disclosure. The browser hashes the recording
+  locally; only 32-byte commitments reach the ledger.
+
+  This reel shows five live scenarios: full proof run, replay attack,
+  uncredentialed reviewer, historical verify, and scoped disclosure.
+
+  4 compiled circuits · 8/8 tests · 5 proof scenarios · Apache-2.0
+  Repo: https://github.com/bernieboy0001/replaypatch
+  Live demo: https://replaypatch.vercel.app
+
+  Scope note: the console runs the compiled contract in-process as a deterministic
+  settlement simulator. No public Midnight testnet deployment is claimed.
+  ```
+- Tags: `Midnight, Compact, zero knowledge, privacy, QA, Next.js, TypeScript, WebCrypto, buildathon`
+- Visibility: Public · Category: Science & Technology
+
 ## Live demo ✅
 
 https://replaypatch.vercel.app — production deployment verified end-to-end: the landing page reads **ReplayPatch Confidential**, `GET /api/qa` returns the genesis ledger, and the attest → verify → replay → disclose sequence returns the contract's own assertions (`RP: reporter is not credentialed`, `RP: recording already attested`).
