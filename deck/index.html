@@ -1,0 +1,268 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>ReplayPatch Confidential — Midnight Wave 3 deck</title>
+<style>
+  :root {
+    --bg:#07080d; --panel:rgba(255,255,255,.045); --border:rgba(255,255,255,.11);
+    --text:#f4f6fb; --muted:#aab3c4; --faint:#697286;
+    --orange:#ff9d4d; --orange2:#ffc178; --green:#46e39a; --red:#ff6b6b; --violet:#b49cff; --blue:#6bb6ff;
+    --mono:ui-monospace,"SF Mono","JetBrains Mono",Menlo,Consolas,monospace;
+    --sans:Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  }
+  @page { size: 1280px 720px; margin: 0; }
+  * { box-sizing:border-box; }
+  html,body { margin:0; padding:0; background:var(--bg); color:var(--text); font-family:var(--sans); }
+  body { -webkit-print-color-adjust:exact; print-color-adjust:exact; }
+  .slide {
+    width:1280px; height:720px; position:relative; overflow:hidden; padding:64px 76px;
+    page-break-after:always; break-after:page;
+    background:
+      radial-gradient(900px 520px at 8% -10%, rgba(255,157,77,.16), transparent 60%),
+      radial-gradient(760px 480px at 95% 8%, rgba(107,182,255,.10), transparent 58%),
+      var(--bg);
+    border-bottom:1px solid rgba(255,255,255,.05);
+  }
+  .slide:last-child { page-break-after:auto; break-after:auto; }
+  .slide::before {
+    content:""; position:absolute; inset:0; pointer-events:none;
+    background-image:linear-gradient(rgba(255,255,255,.018) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.018) 1px,transparent 1px);
+    background-size:52px 52px;
+    mask-image:radial-gradient(ellipse 90% 70% at 50% 0%,#000 30%,transparent 78%);
+  }
+  .slide > * { position:relative; z-index:1; }
+  .tag { display:inline-flex; align-items:center; gap:9px; font-size:12px; font-weight:800; letter-spacing:.12em; text-transform:uppercase; color:var(--orange2); padding:7px 13px; border:1px solid rgba(255,157,77,.35); background:rgba(255,157,77,.09); border-radius:999px; }
+  .tag .dot { width:7px; height:7px; border-radius:50%; background:var(--orange2); box-shadow:0 0 12px var(--orange2); }
+  h1 { margin:28px 0 18px; font-size:68px; line-height:1.02; letter-spacing:-.045em; }
+  h1 .hl { background:linear-gradient(100deg,var(--orange2),var(--orange) 60%,#ff5f5f); -webkit-background-clip:text; background-clip:text; color:transparent; }
+  h2 { margin:20px 0 18px; font-size:42px; line-height:1.1; letter-spacing:-.035em; }
+  p { color:var(--muted); font-size:19px; line-height:1.55; }
+  .lead { max-width:900px; font-size:23px; }
+  .small { font-size:14px; color:var(--faint); }
+  .foot { position:absolute; left:76px; right:76px; bottom:34px; display:flex; justify-content:space-between; font-size:12px; color:var(--faint); border-top:1px solid rgba(255,255,255,.07); padding-top:16px; }
+  .foot b { color:var(--muted); }
+  .num { position:absolute; right:76px; top:62px; font-family:var(--mono); font-size:13px; color:var(--faint); }
+
+  .grid2 { display:grid; grid-template-columns:1fr 1fr; gap:22px; margin-top:28px; }
+  .card { border:1px solid var(--border); background:var(--panel); border-radius:18px; padding:24px; }
+  .card h3 { margin:0 0 10px; font-size:20px; }
+  .card p { font-size:16px; margin:0; }
+  .card.bad { border-color:rgba(255,107,107,.3); background:rgba(255,107,107,.055); }
+  .card.good { border-color:rgba(70,227,154,.3); background:rgba(70,227,154,.055); }
+  .card.violet { border-color:rgba(180,156,255,.3); background:rgba(180,156,255,.055); }
+  .kicker { font-size:11px; font-weight:800; letter-spacing:.13em; text-transform:uppercase; color:var(--faint); margin-bottom:8px; }
+
+  table { width:100%; border-collapse:collapse; margin-top:22px; font-size:17px; }
+  th,td { text-align:left; padding:14px 16px; border-bottom:1px solid rgba(255,255,255,.08); }
+  th { font-size:12px; letter-spacing:.1em; text-transform:uppercase; color:var(--faint); }
+  td:first-child { color:var(--muted); width:42%; }
+  td:last-child { color:var(--text); }
+  .x { color:var(--red); font-weight:800; }
+  .check { color:var(--green); font-weight:800; }
+
+  .flow { display:flex; align-items:stretch; gap:14px; margin-top:34px; }
+  .col { flex:1; border-radius:18px; padding:24px; border:1px solid var(--border); background:var(--panel); }
+  .col.private { border-color:rgba(107,182,255,.3); background:rgba(107,182,255,.06); }
+  .col.sealed { border-color:rgba(180,156,255,.3); background:rgba(180,156,255,.06); }
+  .col.public { border-color:rgba(70,227,154,.3); background:rgba(70,227,154,.06); }
+  .col h3 { margin:0 0 14px; font-size:18px; }
+  .col ul { padding:0; margin:0; list-style:none; font-family:var(--mono); font-size:13px; line-height:2; color:var(--muted); }
+  .col ul b { color:var(--text); font-weight:600; }
+  .arrow { display:grid; place-items:center; font-size:26px; color:var(--faint); }
+
+  .steps { display:grid; grid-template-columns:repeat(5,1fr); gap:12px; margin-top:34px; }
+  .step { border:1px solid var(--border); background:var(--panel); border-radius:14px; padding:18px 14px; min-height:178px; }
+  .step b { display:block; font-family:var(--mono); font-size:12px; color:var(--orange2); margin-bottom:10px; }
+  .step strong { display:block; font-size:16px; margin-bottom:8px; }
+  .step span { font-size:13px; line-height:1.45; color:var(--muted); }
+
+  .stats { display:grid; grid-template-columns:repeat(4,1fr); gap:16px; margin-top:34px; }
+  .stat { border:1px solid var(--border); background:var(--panel); border-radius:18px; padding:28px 18px; text-align:center; }
+  .stat b { display:block; font-size:52px; letter-spacing:-.05em; }
+  .stat span { font-size:13px; color:var(--muted); text-transform:uppercase; letter-spacing:.08em; }
+
+  code { font-family:var(--mono); font-size:14px; color:var(--orange2); background:rgba(255,157,77,.07); padding:2px 6px; border-radius:5px; }
+  .assert { font-family:var(--mono); font-size:14px; color:var(--red); background:rgba(255,107,107,.08); padding:4px 9px; border-radius:6px; display:inline-block; margin-top:10px; }
+
+  .cta { margin-top:32px; display:flex; gap:14px; flex-wrap:wrap; }
+  .btn { border-radius:12px; padding:13px 20px; font-weight:800; font-size:16px; color:#0a0b0f; background:linear-gradient(135deg,var(--orange2),var(--orange)); }
+  .btn.alt { background:transparent; color:var(--text); border:1px solid var(--border-strong,rgba(255,255,255,.2)); }
+</style>
+</head>
+<body>
+
+<section class="slide">
+  <div class="tag"><span class="dot"></span> Midnight Buildathon · Wave 3</div>
+  <h1>ReplayPatch <span class="hl">Confidential</span><br />Prove a QA run passed.<br />Reveal nothing else.</h1>
+  <p class="lead">A privacy-first QA primitive: a compiled Compact contract records a credentialed reviewer's verdict without publishing the recording, the customer, or which reviewer signed it off.</p>
+  <div class="foot"><span><b>ReplayPatch Confidential</b> · Apache-2.0</span><span>github.com/bernieboy0001/replaypatch</span></div>
+</section>
+
+<section class="slide">
+  <div class="num">02 / 09</div>
+  <div class="tag"><span class="dot"></span> The problem</div>
+  <h2>QA proof has a privacy tax.</h2>
+  <div class="grid2">
+    <div class="card bad">
+      <div class="kicker">Publish the evidence</div>
+      <h3>Auditable, but leaks</h3>
+      <p>Screen recordings expose customer UI, ticket IDs, repos and the engineer who ran the test. Once published, it cannot be un-published.</p>
+    </div>
+    <div class="card bad">
+      <div class="kicker">Keep it private</div>
+      <h3>Safe, but unverifiable</h3>
+      <p>“Trust me, the test passed” is not evidence. There is no way to check who ran it, what they ran, or whether it was already submitted.</p>
+    </div>
+  </div>
+  <p style="margin-top:28px">Midnight's dual-ledger model removes the trade-off: prove the facts in a circuit, publish only a commitment.</p>
+  <div class="foot"><span>Problem → primitive</span><span>Midnight · Wave 3</span></div>
+</section>
+
+<section class="slide">
+  <div class="num">03 / 09</div>
+  <div class="tag"><span class="dot"></span> What changed since Wave 2</div>
+  <h2>The Wave 2 flaw was structural.</h2>
+  <table>
+    <tr><th>Wave 2 prototype</th><th>Wave 3 replacement</th></tr>
+    <tr><td><code>attestationId</code>, <code>reporter</code>, <code>passed</code> in three singleton cells</td><td><span class="check">✓</span> Keyed <code>Map&lt;Bytes&lt;32&gt;, Attestation&gt;</code></td></tr>
+    <tr><td>Every call overwrote the previous proof</td><td><span class="check">✓</span> Historical proofs survive later runs</td></tr>
+    <tr><td>No credential check</td><td><span class="check">✓</span> Admin-gated pseudonymous reviewer set</td></tr>
+    <tr><td>Same recording could be attested again</td><td><span class="check">✓</span> Nullifier set rejects replay</td></tr>
+    <tr><td>No disclosure control, no tests</td><td><span class="check">✓</span> Reporter-scoped disclosure + 8 tests</td></tr>
+  </table>
+  <div class="foot"><span>Full detail: WAVE3_DELTA.md</span><span>Midnight · Wave 3</span></div>
+</section>
+
+<section class="slide">
+  <div class="num">04 / 09</div>
+  <div class="tag"><span class="dot"></span> Contract design</div>
+  <h2>Four circuits, one keyed registry.</h2>
+  <div class="grid2">
+    <div class="card">
+      <div class="kicker">Transparent ledger</div>
+      <p><code>attestations: Map&lt;key, Attestation&gt;</code><br /><code>nullifiers: Set&lt;Bytes&lt;32&gt;&gt;</code><br /><code>reviewers: Set&lt;Bytes&lt;32&gt;&gt;</code><br /><code>disclosures: Map&lt;key, auditor&gt;</code></p>
+    </div>
+    <div class="card violet">
+      <div class="kicker">Sealed ledger</div>
+      <p><code>domainTag</code> — a private on-chain anchor. Circuits can read it; block explorers cannot.</p>
+    </div>
+  </div>
+  <div class="grid2">
+    <div class="card"><p><b>attest</b> — check credential + nullifier, then write a commitment.</p></div>
+    <div class="card"><p><b>verify</b> — recompute the key from a private witness and check verdict.</p></div>
+  </div>
+  <p class="small" style="margin-top:18px">Compiled with Compact 0.31.1 / language 0.23 / runtime 0.16.0 — ZKIR, proving keys and verifier keys committed.</p>
+  <div class="foot"><span>contracts/compact/qa-attestation-v2.compact</span><span>Midnight · Wave 3</span></div>
+</section>
+
+<section class="slide">
+  <div class="num">05 / 09</div>
+  <div class="tag"><span class="dot"></span> Privacy model</div>
+  <h2>What crosses the boundary.</h2>
+  <div class="flow">
+    <div class="col private">
+      <h3>Private witness</h3>
+      <ul>
+        <li><b>recording hash</b></li>
+        <li><b>patch hash</b></li>
+        <li><b>salt</b></li>
+        <li><b>reporter secret</b></li>
+        <li><b>admin secret</b></li>
+      </ul>
+    </div>
+    <div class="arrow">→</div>
+    <div class="col sealed">
+      <h3>Circuits</h3>
+      <ul>
+        <li><b>membership()</b></li>
+        <li><b>persistentHash()</b></li>
+        <li><b>assert(...)</b></li>
+        <li><b>sealed domainTag</b></li>
+      </ul>
+    </div>
+    <div class="arrow">→</div>
+    <div class="col public">
+      <h3>Transparent ledger</h3>
+      <ul>
+        <li><b>commitment key</b></li>
+        <li><b>verdict</b></li>
+        <li><b>nullifier</b></li>
+        <li><b>disclosure event</b></li>
+      </ul>
+    </div>
+  </div>
+  <p style="margin-top:30px">Browser WebCrypto hashes the video locally. The recording bytes never leave the device.</p>
+  <div class="foot"><span>Private witness → circuit → public commitment</span><span>Midnight · Wave 3</span></div>
+</section>
+
+<section class="slide">
+  <div class="num">06 / 09</div>
+  <div class="tag"><span class="dot"></span> Live evaluation</div>
+  <h2>Five one-click proof scenarios.</h2>
+  <div class="steps">
+    <div class="step"><b>01</b><strong>Full proof run</strong><span>Reset → attest → historical verify → scoped disclosure.</span></div>
+    <div class="step"><b>02</b><strong>Replay attack</strong><span>Resubmit the same recording; contract rejects it.</span></div>
+    <div class="step"><b>03</b><strong>Stranger</strong><span>Uncredentialed reporter fails set membership.</span></div>
+    <div class="step"><b>04</b><strong>History</strong><span>First proof still verifies after a second run; tampered verdict fails.</span></div>
+    <div class="step"><b>05</b><strong>Disclosure</strong><span>Only the original reporter may grant auditor access.</span></div>
+  </div>
+  <div class="assert" style="margin-top:26px">RP: reporter is not credentialed · RP: recording already attested · RP: only the reporter may disclose</div>
+  <div class="foot"><span>Console: / · API: POST /api/qa</span><span>Midnight · Wave 3</span></div>
+</section>
+
+<section class="slide">
+  <div class="num">07 / 09</div>
+  <div class="tag"><span class="dot"></span> Engineering</div>
+  <h2>Tested against generated circuits.</h2>
+  <div class="stats">
+    <div class="stat"><b>4</b><span>circuits</span></div>
+    <div class="stat"><b>8/8</b><span>tests passing</span></div>
+    <div class="stat"><b>0</b><span>bytes of evidence uploaded</span></div>
+    <div class="stat"><b>0.31.1</b><span>Compact compiler</span></div>
+  </div>
+  <table>
+    <tr><th>Assertion</th><th>Result</th></tr>
+    <tr><td>Reviewer registration requires admin witness</td><td><span class="check">PASS</span></td></tr>
+    <tr><td>Duplicate recording rejected by nullifier</td><td><span class="check">PASS</span></td></tr>
+    <tr><td>Historical proof survives later attestation</td><td><span class="check">PASS</span></td></tr>
+    <tr><td>Disclosure restricted to original reporter</td><td><span class="check">PASS</span></td></tr>
+  </table>
+  <div class="foot"><span>npm test · npm run build</span><span>Midnight · Wave 3</span></div>
+</section>
+
+<section class="slide">
+  <div class="num">08 / 09</div>
+  <div class="tag"><span class="dot"></span> Scope & trade-offs</div>
+  <h2>Honest by construction.</h2>
+  <div class="grid2">
+    <div class="card">
+      <div class="kicker">Credential set</div>
+      <p>Compact 0.23 sealed fields are read-only from exported circuits, so <code>reviewers</code> is a transparent set of pseudonymous commitments. <code>domainTag</code> remains sealed as the private anchor.</p>
+    </div>
+    <div class="card">
+      <div class="kicker">Settlement</div>
+      <p>The console runs the compiled contract in-process as a deterministic simulation. No public testnet deployment or explorer link is claimed in Wave 3.</p>
+    </div>
+  </div>
+  <p style="margin-top:26px">A networked deployment would call the same compiled circuits through a Midnight wallet/provider and proof server. The contract and tests do not change.</p>
+  <div class="foot"><span>Design notes: README.md</span><span>Midnight · Wave 3</span></div>
+</section>
+
+<section class="slide">
+  <div class="num">09 / 09</div>
+  <div class="tag"><span class="dot"></span> Deliverables</div>
+  <h1 style="font-size:58px">A QA proof you can<br /><span class="hl">check without seeing.</span></h1>
+  <div class="cta">
+    <span class="btn">Public GitHub repo</span>
+    <span class="btn alt">Apache-2.0 license</span>
+    <span class="btn alt">8 passing tests</span>
+    <span class="btn alt">42s proof reel</span>
+  </div>
+  <p class="lead" style="margin-top:28px">Run the five scenarios. Read the contract. Verify the witness. The recording stays on your device.</p>
+  <div class="foot"><span>ReplayPatch Confidential · Midnight Buildathon Wave 3</span><span>github.com/bernieboy0001/replaypatch</span></div>
+</section>
+
+</body>
+</html>

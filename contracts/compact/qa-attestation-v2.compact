@@ -1,0 +1,157 @@
+// This file is part of ReplayPatch.
+// SPDX-License-Identifier: Apache-2.0
+// Licensed under the Apache License, Version 2.0 (the "License");
+// you may not use this file except in compliance with the License.
+// You may obtain a copy of the License at
+//
+// http://www.apache.org/licenses/LICENSE-2.0
+//
+// Unless required by applicable law or agreed to in writing, software
+// distributed under the License is distributed on an "AS IS" BASIS,
+// WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+// See the License for the specific language governing permissions and
+// limitations under the License.
+
+//
+// ReplayPatch Confidential — Wave 3
+//
+// Wave 2 stored a single attestation in three ledger cells. Every new run
+// overwrote the previous one, so an old proof could no longer be verified and
+// the same recording could be attested repeatedly.
+//
+// Wave 3 turns that prototype into a registry:
+//   * keyed attestations, so every historical proof stays verifiable
+//   * nullifiers, so a recording cannot be attested twice
+//   * a credentialed-reviewer set, so only authorised QA engineers may attest
+//   * scoped disclosure, so the reporter decides who gets the evidence
+//
+// Dual-ledger design:
+//   transparent: commitment keys, verdicts, nullifiers, disclosure events
+//   sealed:      domainTag, hidden from ledger observers, readable by circuits
+//   private:     recording hash, patch hash, salt, reviewer secret, admin key
+// Nothing about the recording, the customer or the reviewer identity is
+// written to the transparent ledger.
+//
+
+pragma language_version 0.23;
+
+import CompactStandardLibrary;
+
+// A single verifiable QA run. Stored by commitment key, never by recording.
+struct Attestation {
+  reporter: Bytes<32>;
+  verdict: Boolean;
+  epoch: Field;
+  evidence: Bytes<32>;
+}
+
+// ---------------------------------------------------------------------------
+// Transparent settlement state.
+// ---------------------------------------------------------------------------
+
+export ledger attestations: Map<Bytes<32>, Attestation>;
+export ledger nullifiers: Set<Bytes<32>>;
+export ledger reviewers: Set<Bytes<32>>;
+export ledger disclosures: Map<Bytes<32>, Bytes<32>>;
+export ledger adminKeyHash: Bytes<32>;
+export ledger total: Counter;
+
+// Sealed settlement state: on-chain, circuit-readable, hidden from observers.
+export sealed ledger domainTag: Bytes<32>;
+
+constructor(adminKey: Bytes<32>) {
+  domainTag = persistentHash<Bytes<32>>(pad(32, "rp:qa:v2"));
+  adminKeyHash = disclose(persistentHash<Bytes<32>>(adminKey));
+  total.increment(1);
+}
+
+// ---------------------------------------------------------------------------
+// Private witnesses. These values never become ledger data.
+// ---------------------------------------------------------------------------
+
+witness localReporterKey(): Bytes<32>;
+witness localAdminKey(): Bytes<32>;
+
+circuit reporterId(): Bytes<32> {
+  return persistentHash<Vector<2, Bytes<32>>>([pad(32, "rp:reporter:"), localReporterKey()]);
+}
+
+circuit evidenceCommitment(recordingHash: Bytes<32>, patchHash: Bytes<32>, salt: Bytes<32>): Bytes<32> {
+  return persistentHash<Vector<3, Bytes<32>>>([recordingHash, patchHash, salt]);
+}
+
+circuit attestationKey(reporter: Bytes<32>, recordingHash: Bytes<32>, patchHash: Bytes<32>, salt: Bytes<32>): Bytes<32> {
+  return persistentHash<Vector<5, Bytes<32>>>([
+    domainTag, reporter, recordingHash, patchHash, salt
+  ]);
+}
+
+// ---------------------------------------------------------------------------
+// addReviewer: admin-only credential registration.
+// The set is public, but entries are H(secret) commitments — pseudonymous.
+// ---------------------------------------------------------------------------
+
+export circuit addReviewer(reviewerCommitment: Bytes<32>): [] {
+  assert(
+    persistentHash<Bytes<32>>(localAdminKey()) == adminKeyHash,
+    "RP: caller is not the credential admin"
+  );
+  reviewers.insert(disclose(reviewerCommitment));
+}
+
+// ---------------------------------------------------------------------------
+// attest: record a QA run.
+// Reveals only: the commitment key, the verdict, an epoch, and a nullifier.
+// ---------------------------------------------------------------------------
+
+export circuit attest(recordingHash: Bytes<32>, patchHash: Bytes<32>, ok: Boolean, salt: Bytes<32>): Bytes<32> {
+  const reporter = reporterId();
+
+  assert(reviewers.member(disclose(reporter)), "RP: reporter is not credentialed");
+
+  const nullifier = persistentHash<Vector<3, Bytes<32>>>([
+    pad(32, "rp:nullifier:"), recordingHash, salt
+  ]);
+  assert(!nullifiers.member(disclose(nullifier)), "RP: recording already attested");
+  nullifiers.insert(disclose(nullifier));
+
+  const key = attestationKey(reporter, recordingHash, patchHash, salt);
+  total.increment(1);
+
+  attestations.insert(
+    disclose(key),
+    Attestation {
+      reporter: disclose(reporter),
+      verdict: disclose(ok),
+      epoch: total as Field,
+      evidence: disclose(evidenceCommitment(recordingHash, patchHash, salt))
+    }
+  );
+
+  return disclose(key);
+}
+
+// ---------------------------------------------------------------------------
+// verify: prove knowledge of the preimage of a historical attestation.
+// Works for any key in the registry, not just the most recent run.
+// ---------------------------------------------------------------------------
+
+export circuit verify(key: Bytes<32>, recordingHash: Bytes<32>, patchHash: Bytes<32>, ok: Boolean, salt: Bytes<32>): [] {
+  const a = attestations.lookup(disclose(key));
+
+  const expected = attestationKey(a.reporter, recordingHash, patchHash, salt);
+  assert(expected == key, "RP: key does not match the attestation");
+  assert(a.evidence == evidenceCommitment(recordingHash, patchHash, salt), "RP: evidence mismatch");
+  assert(a.verdict == ok, "RP: verdict does not match the disclosed verdict");
+}
+
+// ---------------------------------------------------------------------------
+// discloseTo: the reporter grants one auditor a scoped disclosure.
+// The public ledger records that a disclosure happened, never its content.
+// ---------------------------------------------------------------------------
+
+export circuit discloseTo(key: Bytes<32>, auditor: Bytes<32>): [] {
+  const a = attestations.lookup(disclose(key));
+  assert(a.reporter == reporterId(), "RP: only the reporter may disclose");
+  disclosures.insert(disclose(key), disclose(auditor));
+}

@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>ReplayPatch Confidential — proof reel card</title>
+<style>
+  :root { --orange:#ff9d4d; --orange2:#ffc178; --green:#46e39a; --violet:#b49cff; --text:#f4f6fb; --muted:#aab3c4; --faint:#697286; }
+  * { box-sizing:border-box; }
+  html,body { height:100%; margin:0; }
+  body {
+    font-family:Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+    color:var(--text); background:
+      radial-gradient(900px 520px at 8% -12%, rgba(255,157,77,.18), transparent 62%),
+      radial-gradient(760px 460px at 96% 10%, rgba(107,182,255,.12), transparent 58%),
+      radial-gradient(800px 420px at 50% 120%, rgba(180,156,255,.10), transparent 60%),
+      #07080d;
+    display:flex; align-items:center; justify-content:center; padding:64px;
+    -webkit-font-smoothing:antialiased;
+  }
+  body::before {
+    content:""; position:fixed; inset:0; pointer-events:none;
+    background-image:linear-gradient(rgba(255,255,255,.018) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.018) 1px,transparent 1px);
+    background-size:52px 52px;
+    mask-image:radial-gradient(ellipse 90% 70% at 50% 0%,#000 30%,transparent 78%);
+  }
+  main { position:relative; z-index:1; width:100%; max-width:1040px; }
+  .tag { display:inline-flex; align-items:center; gap:10px; font-size:13px; font-weight:800; letter-spacing:.14em; text-transform:uppercase; color:var(--orange2); padding:8px 15px; border:1px solid rgba(255,157,77,.36); background:rgba(255,157,77,.09); border-radius:999px; }
+  .dot { width:8px; height:8px; border-radius:50%; background:var(--orange2); box-shadow:0 0 14px var(--orange2); }
+  h1 { margin:30px 0 20px; font-size:76px; line-height:1.02; letter-spacing:-.05em; }
+  h1 .hl { background:linear-gradient(100deg,var(--orange2),var(--orange) 60%,#ff5f5f); -webkit-background-clip:text; background-clip:text; color:transparent; }
+  p { color:var(--muted); font-size:26px; line-height:1.5; max-width:900px; margin:0; }
+  .chips { display:flex; gap:12px; flex-wrap:wrap; margin-top:36px; }
+  .chip { font-family:ui-monospace,"SF Mono","JetBrains Mono",Menlo,Consolas,monospace; font-size:15px; color:var(--muted); border:1px solid rgba(255,255,255,.12); background:rgba(255,255,255,.04); padding:11px 16px; border-radius:999px; }
+  .chip b { color:var(--text); }
+  .finish { margin-top:36px; font-family:ui-monospace,"SF Mono",Menlo,Consolas,monospace; font-size:18px; color:var(--green); }
+  .foot { position:fixed; left:64px; right:64px; bottom:38px; display:flex; justify-content:space-between; font-size:14px; color:var(--faint); border-top:1px solid rgba(255,255,255,.07); padding-top:16px; }
+</style>
+</head>
+<body>
+<main id="card"></main>
+<div class="foot"><span>ReplayPatch Confidential · Midnight Buildathon Wave 3</span><span>Apache-2.0</span></div>
+<script>
+  const scene = new URLSearchParams(location.search).get('scene') || 'intro';
+  const card = document.getElementById('card');
+  if (scene === 'outro') {
+    card.innerHTML = `
+      <span class="tag"><span class="dot"></span> Verified locally</span>
+      <h1>Ready for <span class="hl">Midnight.</span></h1>
+      <p>Four compiled circuits. Eight passing tests. Five proof scenarios. No public testnet claim — the same circuits are what a networked deployment calls.</p>
+      <div class="chips">
+        <span class="chip"><b>github.com</b>/bernieboy0001/replaypatch</span>
+        <span class="chip"><b>npm test</b> → 8/8</span>
+        <span class="chip"><b>npm run build</b> → pass</span>
+      </div>
+      <div class="finish">Prove it. Don't publish it.</div>`;
+  } else {
+    card.innerHTML = `
+      <span class="tag"><span class="dot"></span> Midnight Buildathon · Wave 3</span>
+      <h1>ReplayPatch <span class="hl">Confidential</span></h1>
+      <p>Prove a QA run passed — without revealing the recording, the customer, or which reviewer signed it off.</p>
+      <div class="chips">
+        <span class="chip"><b>4</b> circuits</span>
+        <span class="chip"><b>8/8</b> tests</span>
+        <span class="chip"><b>0</b> bytes of evidence uploaded</span>
+        <span class="chip"><b>5</b> proof scenarios</span>
+      </div>`;
+  }
+</script>
+</body>
+</html>

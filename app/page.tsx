@@ -1,5 +1,5 @@
-import Uploader from "../components/Uploader";
+import ConfidentialConsole from '../components/ConfidentialConsole';
 
 export default function Page() {
-  return <Uploader />;
+  return <ConfidentialConsole />;
 }
