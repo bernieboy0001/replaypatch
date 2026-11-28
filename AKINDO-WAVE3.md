@@ -73,9 +73,9 @@ Upload `demo/wave3-proof-reel.mp4` (42-second browser-session proof reel) to You
 - YouTube URL: ⏳
 - Local source: `demo/wave3-proof-reel.mp4`
 
-## Live demo ✅ ⏳
+## Live demo ✅
 
-https://replaypatch.vercel.app — redeploy after the Wave 3 commit; verify the page title reads **ReplayPatch Confidential**.
+https://replaypatch.vercel.app — production deployment verified end-to-end: the landing page reads **ReplayPatch Confidential**, `GET /api/qa` returns the genesis ledger, and the attest → verify → replay → disclose sequence returns the contract's own assertions (`RP: reporter is not credentialed`, `RP: recording already attested`).
 
 ## Build with (infrastructure layer) ✅
 
