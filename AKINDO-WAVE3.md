@@ -53,6 +53,18 @@ There is no 4th- or 5th-wave work in this repo; this entry is for Wave 3. If the
 Not applicable — this submission is for Midnight Buildathon Wave 3. No deliverable was built in this wave.
 ```
 
+## Feedback on Reactive / Reactive MCP ✅
+
+```text
+No direct feedback — we did not use Reactive or a Reactive MCP in this submission. Our stack was the Midnight Compact toolchain, Next.js, Vitest and a local Graft MCP for repository context. Constructive note: a Reactive MCP that can compile Compact sources, run assertions and return exact failure strings inside the agent loop would cut the edit → test → demo cycle significantly. Clear setup docs and deterministic outputs would be the most valuable parts.
+```
+
+Shorter version if the field is tight:
+
+```text
+Not applicable — Reactive / Reactive MCP was not used in this build.
+```
+
 ## Tagline
 
 **Prove a QA run passed — without revealing the recording, the customer, or the reviewer.**
