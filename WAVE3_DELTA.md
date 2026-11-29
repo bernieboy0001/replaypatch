@@ -105,6 +105,9 @@ The console is now Midnight-first:
   silent failures;
 - the disclosure auditor commitment and latest attestation verdict are now
   rendered on the transparent-ledger panel;
+- a **Use sample bug clip** button loads and hashes a real 8.9-second bug
+  recording from `public/sample-bug-recording.mp4`, so evaluators can test the
+  end-to-end flow without supplying evidence of their own;
 - the circuit trace auto-scrolls to the newest event, and segmented controls
   expose `role="group"` / `aria-pressed` with a polite live status region;
 - reduced-motion users get animations disabled.
@@ -119,7 +122,7 @@ The 0G/AI pipeline is no longer on the landing path.
   CI badge.
 - `.github/workflows/ci.yml` re-runs `npm ci`, `npm test` and `npm run build` on
   every push and pull request, so the passing test claim is independently visible.
-- Slide deck, 3:22 narrated walkthrough and 42-second proof reel under `deck/`
+- Slide deck, 3:40 narrated walkthrough and 42-second proof reel under `deck/`
   and `demo/`.
 - All stale Wave 2 submission copy, the old Compact source and its generated
   artifacts are under `legacy/wave2/` so judges are not misled by stale

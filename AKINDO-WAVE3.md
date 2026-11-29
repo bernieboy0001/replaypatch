@@ -76,7 +76,7 @@ https://github.com/bernieboy0001/replaypatch
 
 ## Video ⏳
 
-Upload **`demo/wave3-narrated-walkthrough.mp4`** (3:22 narrated walkthrough — the main submission video) to YouTube and paste the public URL here:
+Upload **`demo/wave3-narrated-walkthrough.mp4`** (3:40 narrated walkthrough — the main submission video) to YouTube and paste the public URL here:
 
 - YouTube URL: ⏳
 - Local source: `demo/wave3-narrated-walkthrough.mp4`
@@ -114,6 +114,8 @@ Upload **`demo/wave3-narrated-walkthrough.mp4`** (3:22 narrated walkthrough — 
 ## Live demo ✅
 
 https://replaypatch.vercel.app — production deployment verified end-to-end: the landing page reads **ReplayPatch Confidential**, `GET /api/qa` returns the genesis ledger, and the attest → verify → replay → disclose sequence returns the contract's own assertions (`RP: reporter is not credentialed`, `RP: recording already attested`).
+
+**Try it:** press **Use sample bug clip** in the private-witness panel (or download `/sample-bug-recording.mp4` from the live site) to hash a real 8.9-second bug recording locally, then attest it and run the replay attack. No evidence bytes are uploaded.
 
 ## Build with (infrastructure layer) ✅
 

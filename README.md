@@ -113,9 +113,11 @@ the transparent-ledger delta and the circuit trace.
 
 The file input computes SHA-256 in the browser with WebCrypto. Only the 32-byte
 digest and a random salt are sent to the API; the recording bytes never leave
-the device.
+the device. To try it without your own evidence, press **Use sample bug clip**
+(or download `public/sample-bug-recording.mp4`) — an 8.9-second bug recording
+that is hashed locally exactly like an upload.
 
-**Narrated walkthrough:** `demo/wave3-narrated-walkthrough.mp4` (3:22) explains
+**Narrated walkthrough:** `demo/wave3-narrated-walkthrough.mp4` (3:40) explains
 every console action with on-device voiceover. Regenerate with
 `npm run demo:narrated` against a running `npm run dev` (Python 3 with
 `kokoro-onnx` + `soundfile` required for local TTS). See `demo/README.md`.
@@ -181,9 +183,10 @@ app/api/qa/route.ts                          circuit execution endpoint
 tests/qa-attestation.test.ts                 simulator tests
 AKINDO-WAVE3.md                              ready-to-paste Wave 3 form copy
 deck/                                        9-slide PDF deck + HTML source
-demo/wave3-narrated-walkthrough.mp4           3:22 narrated main submission video
+demo/wave3-narrated-walkthrough.mp4           3:40 narrated main submission video
 demo/wave3-proof-reel.mp4                     42-second silent proof reel
 demo/narration/script.json                    voiceover script + scene timing
+public/sample-bug-recording.mp4                downloadable test clip (8.9s)
 wave3-gallery/                               screenshots from the live console
 scripts/make-deck.cjs                        reproducible PDF render
 scripts/make-wave3-demo.cjs                  reproducible silent reel/gallery capture

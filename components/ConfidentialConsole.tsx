@@ -140,6 +140,25 @@ export default function ConfidentialConsole() {
     [],
   );
 
+  // A real bug recording judges can test with, hashed locally like an upload.
+  const loadSample = useCallback(async () => {
+    setBusy(true);
+    setScenario('Loading sample clip');
+    try {
+      const res = await fetch('/sample-bug-recording.mp4');
+      if (!res.ok) throw new Error(`Sample clip unavailable (${res.status})`);
+      const bytes = await res.arrayBuffer();
+      setFileName('sample-bug-recording.mp4');
+      setRecordingHash(await sha256Hex(bytes));
+      setScenario('Sample clip hashed locally');
+    } catch (e) {
+      setError(e instanceof Error ? e.message : String(e));
+      setScenario('Sample clip failed to load');
+    } finally {
+      setBusy(false);
+    }
+  }, []);
+
   const runStep = useCallback(
     async (body: Record<string, unknown>, delay = 420) => {
       await call(body);
@@ -328,6 +347,22 @@ export default function ConfidentialConsole() {
               onChange={(e) => e.target.files?.[0] && onFile(e.target.files[0])}
             />
           </label>
+
+          <div className="sample-row">
+            <button
+              type="button"
+              className="sample-btn"
+              data-testid="load-sample"
+              disabled={busy}
+              onClick={loadSample}
+            >
+              ▶ Use sample bug clip
+            </button>
+            <a href="/sample-bug-recording.mp4" download="sample-bug-recording.mp4">
+              Download clip ↓
+            </a>
+            <span>8.9s · 291 KB · hashed on this device</span>
+          </div>
 
           <div className="kv">
             <span>recording hash</span>
