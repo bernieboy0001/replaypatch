@@ -30,9 +30,9 @@ Try it: https://replaypatch.vercel.app — press **Use sample bug clip** to hash
 
 **Prove a QA run passed — without revealing the recording, the customer, or the reviewer.**
 
-## Product description (≤100 words)
+## Product description (≤100 characters)
 
-ReplayPatch Confidential proves QA passed without revealing the recording, customer, or reviewer. A Midnight Compact contract verifies credentials, blocks replays, and scopes disclosure; five one-click scenarios show exactly what the chain learns.
+Prove QA passed on Midnight — no recording, customer, or reviewer revealed.
 
 ## Product type
 
