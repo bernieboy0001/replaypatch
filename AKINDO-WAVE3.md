@@ -4,6 +4,28 @@ Ready-to-paste form copy. ✅ = fillable now. ⏳ = needs your account/YouTube U
 
 ---
 
+## Team name ✅
+
+**ReplayPatch**
+
+## Team icon ✅
+
+Upload `logo/replaypatch-icon.png` (1024×1024 PNG, orange rounded-square with the ReplayPatch checkmark). `logo/replaypatch-icon.svg` is the source if the form prefers SVG.
+
+## About this team ✅
+
+Paste this into the **Write** tab of the Markdown field:
+
+```markdown
+**ReplayPatch** builds privacy-first QA tooling on Midnight. Our premise: a "tests passed" claim should be verifiable without publishing the customer recording or the engineer who signed it off.
+
+We are an independent, open-source team. For Wave 3 we built **ReplayPatch Confidential**, a keyed attestation registry compiled from Midnight Compact 0.31.1. The browser hashes evidence locally; the circuit proves a credentialed, pseudonymous reviewer verified the build, rejects replays with a nullifier, and lets only the original reporter grant scoped disclosure.
+
+The contract, an in-process simulator running its generated circuits, 8 passing tests, a live console, a 9-slide deck and a narrated walkthrough are all public under Apache-2.0: https://github.com/bernieboy0001/replaypatch
+
+Try it: https://replaypatch.vercel.app — press **Use sample bug clip** to hash a real bug recording and run the attest → verify → replay flow yourself.
+```
+
 ## Tagline
 
 **Prove a QA run passed — without revealing the recording, the customer, or the reviewer.**
