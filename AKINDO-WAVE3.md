@@ -26,6 +26,33 @@ The contract, an in-process simulator running its generated circuits, 8 passing 
 Try it: https://replaypatch.vercel.app — press **Use sample bug clip** to hash a real bug recording and run the attest → verify → replay flow yourself.
 ```
 
+## Updates in this Wave (≤3,000 characters) ✅
+
+```text
+Wave 3 turns ReplayPatch into ReplayPatch Confidential, a privacy-first QA primitive on Midnight.
+
+CONTRACT — contracts/compact/qa-attestation-v2.compact replaces Wave 2's three singleton ledger cells with a keyed attestation Map, a nullifier Set, a pseudonymous reviewer credential Set, a reporter-scoped disclosure Map, and a sealed domainTag that circuits can read but explorers cannot. Four circuits (addReviewer, attest, verify, discloseTo) compile with full proving/verifier keys under Compact 0.31.1, language 0.23, runtime 0.16.0. The circuit now proves reviewer membership, rejects replayed recordings with "RP: recording already attested", blocks strangers with "RP: reporter is not credentialed", and allows only the original reporter to disclose ("RP: only the reporter may disclose"). Verification recomputes the commitment from a private witness, so the first attestation still verifies after later runs — fixing Wave 2's overwrite flaw.
+
+QA — added 8 Vitest tests that execute the generated contract runtime, including both rejection paths. npm test (8/8) and npm run build pass, enforced by CI on every push and pull request.
+
+CONSOLE — Midnight-first UI with browser-side SHA-256 (recording bytes never leave the device), private-witness vs transparent-ledger panels, a sealed-tag indicator, five one-click scenarios with the exact assertion to expect, a visible error banner, disclosure-auditor and latest-attestation rows, an auto-scrolling circuit trace, ARIA live status and reduced-motion support. A "Use sample bug clip" button and downloadable /sample-bug-recording.mp4 let anyone hash a real 8.9-second bug recording and run attest → verify → replay without supplying their own evidence.
+
+SUBMISSION — 9-slide deck, 3:40 narrated walkthrough, 42-second proof reel, six screenshots, README and WAVE3_DELTA.md. Apache-2.0 license, CI badge, midnightntwrk topic. Stale Wave 2 source and compiled artifacts are under legacy/wave2/ so judges see only current claims.
+
+Repo: https://github.com/bernieboy0001/replaypatch
+Live demo: https://replaypatch.vercel.app
+
+Scope note: the console executes the compiled contract in-process as a deterministic settlement simulator. No public Midnight testnet deployment is claimed.
+```
+
+## Milestone fields (4th / 5th Wave)
+
+There is no 4th- or 5th-wave work in this repo; this entry is for Wave 3. If the fields are required, paste this into each:
+
+```text
+Not applicable — this submission is for Midnight Buildathon Wave 3. No deliverable was built in this wave.
+```
+
 ## Tagline
 
 **Prove a QA run passed — without revealing the recording, the customer, or the reviewer.**
