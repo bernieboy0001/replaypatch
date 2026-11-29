@@ -56,9 +56,17 @@ Wrote `qa-attestation-v2.compact` with four circuits (`addReviewer`, `attest`, `
 
 Midnight's sealed ledger is a genuinely different privacy tool: circuits can read a value that block explorers cannot. Moving from singleton cells to a keyed `Map` was the key design change — it made historical proofs survive later runs and made replay protection meaningful.
 
+### Who it's for
+
+- **QA leads and engineering managers** who need a verifiable "tests passed" signal without publishing customer recordings or internal identities.
+- **Auditors and compliance reviewers** who need scoped, reporter-granted access to evidence instead of a public dump.
+- **Open-source maintainers** who want a privacy-preserving trust badge that stays valid after later releases.
+
 ### What's next for ReplayPatch
 
-Connect the same compiled circuits to a Midnight wallet/provider and proof server on testnet, add verifiable credential rotation, and turn the attestation registry into a public QA badge consumers can check.
+1. **Testnet pilot** — connect the same compiled circuits to a Midnight wallet/provider and proof server, and expose an explorer link per attestation.
+2. **Credential lifecycle** — verifiable credential rotation and revocation, so a leaked reviewer secret can be retired without invalidating historical proofs.
+3. **Adoption path** — ship a CI action that emits an attestation commitment from each green build, then a public QA badge consumers can check against the registry. Start with OSS maintainers, then expand to QA teams in regulated industries where evidence confidentiality is a hard requirement.
 
 ---
 

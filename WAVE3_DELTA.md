@@ -16,7 +16,7 @@ is the product**. The stale Wave 2/0G submission copy is preserved under
 
 ## 1. Contract: singleton → registry
 
-Wave 2 (`contracts/compact/qa-attestation.compact`) wrote three global cells on
+Wave 2 (`legacy/wave2/qa-attestation.compact`) wrote three global cells on
 every `attest`:
 
 ```compact
@@ -100,7 +100,14 @@ The console is now Midnight-first:
 - a sealed-ledger indicator explaining what circuits can read and explorers
   cannot;
 - five one-click scenarios that make the privacy guarantees visible in seconds;
-- a circuit trace log with the contract's own assertion messages.
+  each button now states what it demonstrates and the exact assertion to expect;
+- visible API error banner and per-scenario success/failure status instead of
+  silent failures;
+- the disclosure auditor commitment and latest attestation verdict are now
+  rendered on the transparent-ledger panel;
+- the circuit trace auto-scrolls to the newest event, and segmented controls
+  expose `role="group"` / `aria-pressed` with a polite live status region;
+- reduced-motion users get animations disabled.
 
 The 0G/AI pipeline is no longer on the landing path.
 
@@ -108,10 +115,15 @@ The 0G/AI pipeline is no longer on the landing path.
 
 - Repository description and `midnightntwrk` topic set.
 - Apache-2.0 `LICENSE` added; Midnight-related code carries SPDX headers.
-- README rewritten around setup, architecture, testing and evaluation.
-- Slide deck and 42-second proof reel added under `deck/` and `demo/`.
-- Legacy Wave 2 submission copy moved to `legacy/wave2/` so judges are not
-  misled by stale chain/explorer references.
+- README rewritten around setup, architecture, testing and evaluation, with a
+  CI badge.
+- `.github/workflows/ci.yml` re-runs `npm ci`, `npm test` and `npm run build` on
+  every push and pull request, so the passing test claim is independently visible.
+- Slide deck, 3:22 narrated walkthrough and 42-second proof reel under `deck/`
+  and `demo/`.
+- All stale Wave 2 submission copy, the old Compact source and its generated
+  artifacts are under `legacy/wave2/` so judges are not misled by stale
+  chain/explorer references.
 
 ## Honest scope note
 

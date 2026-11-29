@@ -1,5 +1,7 @@
 # ReplayPatch Confidential
 
+[![CI: contract tests + build](https://github.com/bernieboy0001/replaypatch/actions/workflows/ci.yml/badge.svg)](https://github.com/bernieboy0001/replaypatch/actions/workflows/ci.yml)
+
 > **Prove a QA run passed without revealing the recording, the customer, or which reviewer signed it off.**
 
 ReplayPatch Confidential is a privacy-first QA primitive built on **Midnight** for the
@@ -71,6 +73,21 @@ Wave 3 replaces the prototype with a registry:
 | 0G/AI pipeline was the product | Midnight is the product; stale Wave 2 copy is in `legacy/wave2/` |
 
 Full detail: [WAVE3_DELTA.md](WAVE3_DELTA.md).
+
+## Who it's for / adoption path
+
+- **QA leads and engineering managers** need a verifiable "tests passed" signal
+  without publishing customer recordings or internal identities.
+- **Auditors and compliance reviewers** need reporter-granted, scoped access to
+  evidence rather than a public dump.
+- **Open-source maintainers** want a privacy-preserving trust badge that stays
+  valid after later releases.
+
+Roadmap: testnet pilot with the same compiled circuits via a Midnight
+wallet/provider and proof server → credential rotation and revocation → a CI
+action that emits an attestation from each green build → a public QA badge
+consumers can verify. Start with OSS maintainers, then regulated-industry QA
+teams where evidence confidentiality is a hard requirement.
 
 ---
 

@@ -3,7 +3,7 @@
 // This file is part of ReplayPatch.
 // SPDX-License-Identifier: Apache-2.0
 
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 
 type LogEntry = { id: number; kind: 'ok' | 'reject' | 'info'; title: string; detail: string };
 type AttestationView = { key: string; verdict: boolean; epoch: string; evidence: string };
@@ -25,6 +25,31 @@ type ConsoleState = {
 
 const SHORT = (v: string | null | undefined, n = 12) =>
   v ? `${v.slice(0, n)}…${v.slice(-4)}` : '—';
+
+// Shown under the buttons so an evaluator knows what each scenario demonstrates
+// and what result to look for, before clicking anything.
+const SCENARIOS: Record<string, { detail: string; expect: string }> = {
+  proof: {
+    detail: 'Reset → attest → verify → scoped disclosure in four circuit calls.',
+    expect: 'PASS recorded; the proof still verifies after later runs',
+  },
+  replay: {
+    detail: 'Submit the same recording twice to the compiled circuit.',
+    expect: 'RP: recording already attested',
+  },
+  stranger: {
+    detail: 'Attest with a witness that is not in the credential set.',
+    expect: 'RP: reporter is not credentialed',
+  },
+  history: {
+    detail: 'Two runs, verify run #0, then tamper with its verdict.',
+    expect: 'first proof verifies; tampered proof rejected',
+  },
+  disclosure: {
+    detail: 'Try to disclose an attestation as an unauthorised caller.',
+    expect: 'RP: only the reporter may disclose',
+  },
+};
 
 async function sha256Hex(bytes: ArrayBuffer): Promise<string> {
   const digest = await crypto.subtle.digest('SHA-256', bytes);
@@ -53,15 +78,23 @@ export default function ConfidentialConsole() {
   const [ok, setOk] = useState(true);
   const [role, setRole] = useState<'credentialed' | 'stranger'>('credentialed');
   const [scenario, setScenario] = useState('Ready');
+  const [active, setActive] = useState<string | null>(null);
+  const [error, setError] = useState<string | null>(null);
+  const logRef = useRef<HTMLDivElement>(null);
 
   const call = useCallback(async (body: Record<string, unknown>) => {
+    setError(null);
     const res = await fetch('/api/qa', {
       method: 'POST',
       headers: { 'content-type': 'application/json' },
       body: JSON.stringify(body),
     });
     const json = await res.json();
-    if (!res.ok) throw new Error(json.error ?? 'Request failed');
+    if (!res.ok) {
+      const message = String(json.error ?? 'Request failed');
+      setError(message);
+      throw new Error(message);
+    }
     setState(json as ConsoleState);
     return json as ConsoleState;
   }, []);
@@ -70,8 +103,14 @@ export default function ConfidentialConsole() {
     fetch('/api/qa')
       .then((r) => r.json())
       .then((j) => setState(j))
-      .catch(() => undefined);
+      .catch(() => setError('Could not load genesis state from /api/qa'));
   }, []);
+
+  // Newest circuit events are appended at the end; keep them in view.
+  useEffect(() => {
+    const el = logRef.current;
+    if (el) el.scrollTop = el.scrollHeight;
+  }, [state?.log.length]);
 
   const ensureInputs = useCallback(async () => {
     let rec = recordingHash;
@@ -113,6 +152,7 @@ export default function ConfidentialConsole() {
     async (name: string) => {
       if (busy) return;
       setBusy(true);
+      setActive(name);
       setScenario(name);
       try {
         if (name === 'proof') {
@@ -149,9 +189,11 @@ export default function ConfidentialConsole() {
           await runStep({ action: 'attest', recordingHash: rec, patchHash: patch, salt: s, ok: true, role: 'credentialed' });
           await runStep({ action: 'disclose', index: -1, role: 'stranger' }, 650);
         }
+        setScenario('Complete');
+      } catch {
+        setScenario('Scenario failed');
       } finally {
         setBusy(false);
-        setScenario('Complete');
       }
     },
     [busy, call, ensureInputs, runStep],
@@ -196,26 +238,71 @@ export default function ConfidentialConsole() {
       <section className="scenarios" data-testid="scenarios">
         <div className="scenario-label">RUN A PROOF SCENARIO</div>
         <div className="scenario-row">
-          <button data-testid="scenario-proof" className="scenario primary" disabled={busy} onClick={() => runScenario('proof')}>
+          <button
+            data-testid="scenario-proof" className="scenario primary" disabled={busy}
+            title={SCENARIOS.proof.detail} aria-label="01 Full proof run"
+            onClick={() => runScenario('proof')}
+          >
             <b>01</b> Full proof run
           </button>
-          <button data-testid="scenario-replay" className="scenario danger" disabled={busy} onClick={() => runScenario('replay')}>
+          <button
+            data-testid="scenario-replay" className="scenario danger" disabled={busy}
+            title={SCENARIOS.replay.detail} aria-label="02 Replay attack"
+            onClick={() => runScenario('replay')}
+          >
             <b>02</b> Replay attack
           </button>
-          <button data-testid="scenario-stranger" className="scenario danger" disabled={busy} onClick={() => runScenario('stranger')}>
+          <button
+            data-testid="scenario-stranger" className="scenario danger" disabled={busy}
+            title={SCENARIOS.stranger.detail} aria-label="03 Uncredentialed reviewer"
+            onClick={() => runScenario('stranger')}
+          >
             <b>03</b> Uncredentialed reviewer
           </button>
-          <button data-testid="scenario-history" className="scenario" disabled={busy} onClick={() => runScenario('history')}>
+          <button
+            data-testid="scenario-history" className="scenario" disabled={busy}
+            title={SCENARIOS.history.detail} aria-label="04 Historical verify"
+            onClick={() => runScenario('history')}
+          >
             <b>04</b> Historical verify
           </button>
-          <button data-testid="scenario-disclosure" className="scenario danger" disabled={busy} onClick={() => runScenario('disclosure')}>
+          <button
+            data-testid="scenario-disclosure" className="scenario danger" disabled={busy}
+            title={SCENARIOS.disclosure.detail} aria-label="05 Disclosure access"
+            onClick={() => runScenario('disclosure')}
+          >
             <b>05</b> Disclosure access
           </button>
-          <button data-testid="scenario-reset" className="scenario ghost" disabled={busy} onClick={() => call({ action: 'reset' })}>
+          <button
+            data-testid="scenario-reset"
+            className="scenario ghost"
+            disabled={busy}
+            onClick={async () => {
+              setActive(null);
+              setScenario('Reset to genesis');
+              try {
+                await call({ action: 'reset' });
+              } catch {
+                /* the error banner shows the API message */
+              }
+            }}
+          >
             Reset
           </button>
         </div>
-        <div className="scenario-status"><span className={busy ? 'spin-dot' : 'idle-dot'} /> {scenario}</div>
+        <div className="scenario-status" aria-live="polite">
+          <span className={busy ? 'spin-dot' : 'idle-dot'} /> <b>{scenario}</b>
+          {active && SCENARIOS[active] && (
+            <span className="scenario-help">
+              {SCENARIOS[active].detail} <em>Expect: {SCENARIOS[active].expect}</em>
+            </span>
+          )}
+        </div>
+        {error && (
+          <div className="error-banner" role="alert">
+            <b>Circuit rejected:</b> {error}
+          </div>
+        )}
       </section>
 
       <section className="console-grid">
@@ -257,17 +344,27 @@ export default function ConfidentialConsole() {
 
           <div className="field-row">
             <div>
-              <div className="field-label">Verdict</div>
-              <div className="segmented">
-                <button className={ok ? 'on green' : ''} onClick={() => setOk(true)}>PASS</button>
-                <button className={!ok ? 'on red' : ''} onClick={() => setOk(false)}>FAIL</button>
+              <div className="field-label" id="verdict-label">Verdict</div>
+              <div className="segmented" role="group" aria-labelledby="verdict-label">
+                <button className={ok ? 'on green' : ''} aria-pressed={ok} onClick={() => setOk(true)}>PASS</button>
+                <button className={!ok ? 'on red' : ''} aria-pressed={!ok} onClick={() => setOk(false)}>FAIL</button>
               </div>
             </div>
             <div>
-              <div className="field-label">Reviewer witness</div>
-              <div className="segmented">
-                <button className={role === 'credentialed' ? 'on' : ''} onClick={() => setRole('credentialed')} data-testid="role-credentialed">Credentialled</button>
-                <button className={role === 'stranger' ? 'on' : ''} onClick={() => setRole('stranger')} data-testid="role-stranger">Stranger</button>
+              <div className="field-label" id="witness-label">Reviewer witness</div>
+              <div className="segmented" role="group" aria-labelledby="witness-label">
+                <button
+                  className={role === 'credentialed' ? 'on' : ''}
+                  aria-pressed={role === 'credentialed'}
+                  onClick={() => setRole('credentialed')}
+                  data-testid="role-credentialed"
+                >Credentialed</button>
+                <button
+                  className={role === 'stranger' ? 'on' : ''}
+                  aria-pressed={role === 'stranger'}
+                  onClick={() => setRole('stranger')}
+                  data-testid="role-stranger"
+                >Stranger</button>
               </div>
             </div>
           </div>
@@ -278,9 +375,23 @@ export default function ConfidentialConsole() {
             disabled={busy || !recordingHash}
             onClick={async () => {
               setBusy(true);
+              setActive(null);
+              setScenario('Manual attestation');
               try {
-                await ensureInputs();
-                await call({ action: 'attest', recordingHash, patchHash, salt, ok, role });
+                // ensureInputs may generate a hash/salt on this click; use the
+                // values it returns instead of the stale React state values.
+                const inputs = await ensureInputs();
+                await call({
+                  action: 'attest',
+                  recordingHash: inputs.rec,
+                  patchHash: inputs.patch,
+                  salt: inputs.s,
+                  ok,
+                  role,
+                });
+                setScenario('Attestation complete');
+              } catch {
+                setScenario('Attestation failed');
               } finally {
                 setBusy(false);
               }
@@ -318,6 +429,16 @@ export default function ConfidentialConsole() {
             <span>reviewer commitment</span>
             <code>{SHORT(ledger?.reviewerCommitment, 14)}</code>
           </div>
+          <div className="ledger-row">
+            <span>disclosure auditor</span>
+            <code>{SHORT(ledger?.disclosureAuditor, 14)}</code>
+          </div>
+          <div className="ledger-row">
+            <span>latest attestation</span>
+            <code className={state?.last?.ok ? 'ok-code' : 'reject-code'}>
+              {state?.last ? `${SHORT(state.last.key, 10)} · ${state.last.ok ? 'PASS' : 'FAIL'}` : '—'}
+            </code>
+          </div>
 
           <div className="ledger-title">ATTESTATION REGISTRY</div>
           <div className="registry" data-testid="registry">
@@ -335,7 +456,7 @@ export default function ConfidentialConsole() {
       </section>
 
       <section className="lower-grid">
-        <div className="pane log" data-testid="event-log">
+        <div className="pane log" data-testid="event-log" ref={logRef}>
           <div className="pane-head">
             <div>
               <div className="kicker">CIRCUIT TRACE</div>
