@@ -68,26 +68,30 @@ https://github.com/bernieboy0001/replaypatch
 
 ## Video ⏳
 
-Upload `demo/wave3-proof-reel.mp4` (42-second browser-session proof reel) to YouTube and paste the public URL here:
+Upload **`demo/wave3-narrated-walkthrough.mp4`** (3:22 narrated walkthrough — the main submission video) to YouTube and paste the public URL here:
 
 - YouTube URL: ⏳
-- Local source: `demo/wave3-proof-reel.mp4`
+- Local source: `demo/wave3-narrated-walkthrough.mp4`
+- Backup short cut: `demo/wave3-proof-reel.mp4` (42s silent proof reel)
 
 **Upload pack (copy/paste):**
 
-- Title: `ReplayPatch Confidential — Proof a QA run passed without revealing anything (Midnight Wave 3)`
+- Title: `ReplayPatch Confidential — Prove a QA run passed, reveal nothing else (Midnight Wave 3 walkthrough)`
 - Description:
   ```
   ReplayPatch Confidential proves a QA run passed without revealing the recording,
   the customer, or which reviewer signed it off.
 
+  This narrated walkthrough explains every action in detail against the compiled
+  Midnight Compact contract: genesis and the sealed domain tag, credential
+  registration, attest, historical verify, reporter-scoped disclosure, a replay
+  attack, an uncredentialed reviewer, proof history, and disclosure access. The
+  voice names the exact contract assertions shown on screen.
+
   A Midnight Compact contract records a keyed attestation, checks a pseudonymous
   credential set, rejects replayed recordings with a nullifier, and lets only the
   original reporter grant scoped disclosure. The browser hashes the recording
-  locally; only 32-byte commitments reach the ledger.
-
-  This reel shows five live scenarios: full proof run, replay attack,
-  uncredentialed reviewer, historical verify, and scoped disclosure.
+  locally with WebCrypto; only 32-byte commitments reach the ledger.
 
   4 compiled circuits · 8/8 tests · 5 proof scenarios · Apache-2.0
   Repo: https://github.com/bernieboy0001/replaypatch
@@ -96,7 +100,7 @@ Upload `demo/wave3-proof-reel.mp4` (42-second browser-session proof reel) to You
   Scope note: the console runs the compiled contract in-process as a deterministic
   settlement simulator. No public Midnight testnet deployment is claimed.
   ```
-- Tags: `Midnight, Compact, zero knowledge, privacy, QA, Next.js, TypeScript, WebCrypto, buildathon`
+- Tags: `Midnight, Compact, zero knowledge, privacy, QA, Next.js, TypeScript, WebCrypto, buildathon, walkthrough, voiceover`
 - Visibility: Public · Category: Science & Technology
 
 ## Live demo ✅

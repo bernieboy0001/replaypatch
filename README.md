@@ -98,6 +98,11 @@ The file input computes SHA-256 in the browser with WebCrypto. Only the 32-byte
 digest and a random salt are sent to the API; the recording bytes never leave
 the device.
 
+**Narrated walkthrough:** `demo/wave3-narrated-walkthrough.mp4` (3:22) explains
+every console action with on-device voiceover. Regenerate with
+`npm run demo:narrated` against a running `npm run dev` (Python 3 with
+`kokoro-onnx` + `soundfile` required for local TTS). See `demo/README.md`.
+
 ## API (local console driver)
 
 | Route | Purpose |
@@ -159,10 +164,13 @@ app/api/qa/route.ts                          circuit execution endpoint
 tests/qa-attestation.test.ts                 simulator tests
 AKINDO-WAVE3.md                              ready-to-paste Wave 3 form copy
 deck/                                        9-slide PDF deck + HTML source
-demo/                                        42-second proof reel + recorder
+demo/wave3-narrated-walkthrough.mp4           3:22 narrated main submission video
+demo/wave3-proof-reel.mp4                     42-second silent proof reel
+demo/narration/script.json                    voiceover script + scene timing
 wave3-gallery/                               screenshots from the live console
 scripts/make-deck.cjs                        reproducible PDF render
-scripts/make-wave3-demo.cjs                  reproducible video/gallery capture
+scripts/make-wave3-demo.cjs                  reproducible silent reel/gallery capture
+scripts/make-narrated-demo.cjs               reproducible narrated walkthrough
 legacy/wave2/                                stale Wave 2/0G submission copy (historical)
 ```
 

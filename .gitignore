@@ -10,3 +10,6 @@ repro-*.mjs
 
 .vercel
 demo/raw/
+demo/narration/raw/
+demo/narration/segments/
+demo/narration/voiceover.wav

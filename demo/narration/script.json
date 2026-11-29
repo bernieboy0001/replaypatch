@@ -1,0 +1,52 @@
+{
+  "voice": "am_michael",
+  "speed": 1.0,
+  "gapMs": 450,
+  "tailMs": 1200,
+  "segments": [
+    {
+      "id": "00-intro",
+      "text": "ReplayPatch Confidential. Prove a QA run passed without revealing the recording, the customer, or which reviewer signed it off. This walkthrough shows every action against the compiled Midnight contract."
+    },
+    {
+      "id": "01-console",
+      "text": "This is the console. Five one-click scenarios drive the compiled Compact circuits on the left. On the right, the transparent ledger shows only commitments, verdicts and nullifiers. The browser computes SHA-256 locally, so the recording bytes never leave this device."
+    },
+    {
+      "id": "02-genesis",
+      "text": "We begin at genesis. The sealed domain tag is initialised inside the ledger. Circuits can read it; block explorers cannot. The credential admin then registers one reviewer. Only a pseudonymous commitment is published; the reviewer secret stays private."
+    },
+    {
+      "id": "03-attest",
+      "text": "First action: attest. The browser hashes the recording and the patch, adds a salt, and sends only 32-byte digests. The circuit checks that the caller holds a credential commitment, rejects duplicate recordings through the nullifier set, and writes a keyed attestation. The registry entry and the PASS verdict are public. The evidence is not."
+    },
+    {
+      "id": "04-verify",
+      "text": "Second action: historical verify. The private witness is supplied again, the key is recomputed from the sealed domain tag and that witness, and the circuit checks the verdict. This fixes the Wave 2 flaw. Because attestations live in a keyed map, the first proof still verifies after later runs."
+    },
+    {
+      "id": "05-disclose",
+      "text": "Third action: scoped disclosure. Only the original reporter can grant an auditor access. The circuit compares the caller's reporter commitment with the one stored in the attestation before it records the disclosure. No key and no recording are revealed."
+    },
+    {
+      "id": "06-replay",
+      "text": "Scenario two: a replay attack. The same recording is submitted again. Its nullifier is already in the set, so the contract rejects the call with the assertion, R P: recording already attested. The registry is unchanged."
+    },
+    {
+      "id": "07-stranger",
+      "text": "Scenario three: an uncredentialed stranger. The caller cannot prove membership in the reviewer set. The contract rejects the attestation with R P: reporter is not credentialed, before any ledger write."
+    },
+    {
+      "id": "08-history",
+      "text": "Scenario four: proof history. A second run is attested, then the first attestation is verified again. It still verifies, proving that Wave 3 preserves old proofs instead of overwriting them with singleton cells. Tampering with the verdict produces a rejection."
+    },
+    {
+      "id": "09-disclosure-access",
+      "text": "Scenario five: disclosure access. An unauthorised caller tries to disclose. The contract answers R P: only the reporter may disclose, and the disclosure ledger stays empty."
+    },
+    {
+      "id": "10-outro",
+      "text": "Four compiled circuits. Eight passing tests. Five proof scenarios. Zero bytes of evidence uploaded. This is a deterministic local settlement simulation; no public testnet claim. The same compiled circuits are what a networked deployment would call. ReplayPatch Confidential, Apache 2.0. GitHub dot com slash bernieboy zero zero zero one slash replaypatch."
+    }
+  ]
+}

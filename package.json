@@ -8,6 +8,7 @@
     "start": "next start",
     "lint": "next lint",
     "test": "vitest run",
+    "demo:narrated": "node scripts/make-narrated-demo.cjs",
     "compile": "ts-node scripts/compile.ts",
     "deploy": "ts-node scripts/deploy.ts",
     "proof": "ts-node scripts/proof.ts"
@@ -30,6 +31,7 @@
     "@types/node": "^22.10.0",
     "@types/react": "^19.0.0",
     "@types/react-dom": "^19.0.0",
+    "hyperframes": "^0.8.57",
     "solc": "^0.8.26",
     "ts-node": "^10.9.2",
     "typescript": "^5.7.0",

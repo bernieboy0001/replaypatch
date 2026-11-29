@@ -1,17 +1,38 @@
-# Wave 3 proof reel
+# Wave 3 demos
 
-- `wave3-proof-reel.mp4` — 42-second browser-session proof reel (1280×900, H.264).
-- `reel-card.html` — intro/outro cards used by the recorder.
-- `raw/` — temporary Playwright WebM capture, ignored by git.
+## Narrated walkthrough (main submission video)
 
-Regenerate from a running dev/production server:
+- `wave3-narrated-walkthrough.mp4` — **3:22**, 1280×900, H.264 + AAC voiceover.
+  Eleven scenes explain every action: genesis, attest, historical verify, scoped
+  disclosure, replay, uncredentialed reviewer, proof history and disclosure
+  access. The voice names the exact contract assertions shown on screen.
+- `narration/script.json` — the narration source (voice, speed, scene text).
+- `narration/segments/`, `narration/voiceover.wav`, `narration/raw/` — generated
+  intermediates, ignored by git.
+
+Regenerate (needs Python 3 with `kokoro-onnx` + `soundfile`, installed locally):
 
 ```bash
 npm run dev
 # in another shell:
+npm run demo:narrated
+# or: node scripts/make-narrated-demo.cjs http://localhost:3001
+```
+
+The narration is generated on-device by Kokoro through the locally installed
+`hyperframes` CLI — no account and no network TTS service. Each scene is held
+for the measured length of its narration, and the audio is placed on the
+timeline at the start of that scene, so the voice stays in sync with the picture.
+
+## Short proof reel
+
+- `wave3-proof-reel.mp4` — 42-second silent browser-session proof reel.
+- `reel-card.html` — intro/outro cards used by both recorders.
+
+```bash
 node scripts/make-wave3-demo.cjs http://localhost:3001
 ```
 
-The script drives the five live console scenarios and writes the matching
-stills to `../wave3-gallery/`. It uses the bundled Playwright Chromium and
-`ffmpeg-static`; no external recording service is involved.
+That script drives the five live console scenarios and writes the matching
+stills to `../wave3-gallery/`. It uses Playwright Chromium and `ffmpeg-static`;
+no external recording service is involved.
