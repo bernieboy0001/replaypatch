@@ -32,7 +32,7 @@ Try it: https://replaypatch.vercel.app — press **Use sample bug clip** to hash
 
 ## Product description (≤100 words)
 
-ReplayPatch Confidential proves that a credentialed reviewer verified a build without revealing the recording, the customer, or which reviewer signed off. A Midnight Compact contract records a keyed attestation, checks a pseudonymous credential set, rejects replayed recordings with a nullifier, and lets only the original reporter grant scoped disclosure. The browser hashes the recording locally; only commitments reach the ledger. Evaluators can run five one-click scenarios against the compiled circuits and see exactly what the chain learns.
+ReplayPatch Confidential proves QA passed without revealing the recording, customer, or reviewer. A Midnight Compact contract verifies credentials, blocks replays, and scopes disclosure; five one-click scenarios show exactly what the chain learns.
 
 ## Product type
 
